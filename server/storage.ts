@@ -38,8 +38,10 @@ import {
   siteSettings,
   integrations
 } from "@shared/schema";
-import { drizzle } from 'drizzle-orm/neon-http';
-import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pkg from 'pg';
+const { Pool } = pkg;
+
 import { eq, and, desc } from 'drizzle-orm';
 
 export interface IStorage {
@@ -124,12 +126,18 @@ export interface IStorage {
 
 // Initialize database connection
 // Handle SSL certificate issues in development
-if (process.env.NODE_ENV === 'development') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
 
-const sql = neon(process.env.DATABASE_URL!);
-const db = drizzle(sql);
+
+const pool = new Pool({
+  user: 'postgres',
+  password: 'postgres123',
+  host: 'localhost',
+  port: 5432,
+  database: 'infini',
+  ssl: false
+});
+
+const db = drizzle(pool);
 
 export class DatabaseStorage implements IStorage {
   constructor() {
